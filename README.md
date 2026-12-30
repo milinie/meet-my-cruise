@@ -2,7 +2,7 @@
 
 Public-facing cruise companion web app: find travel buddies, cabin-share matches, groups, and dinner companions before you sail.
 
-Static site (HTML/CSS/JS), deployed on Vercel at meetmycruise.com. One example profile and one example sailing are clearly labeled; no real member data yet. Free vs Premium pricing and the Premium Cruise Scrapbook are presented; Premium checkout activates with member accounts (no payments taken yet). Photos from Unsplash, saved in `assets/img/`; logo in `assets/logo.svg`.
+Static site (HTML/CSS/JS), deployed on Vercel at meetmycruise.com. One example profile and one example sailing are clearly labeled; no real member data yet. Free vs Premium pricing and the Premium Cruise Scrapbook are presented; Premium checkout activates with member accounts (no payments taken yet). Photos from Unsplash, hosted by Unsplash; logo in `assets/logo.svg`.
 
 ## Pages
 - `index.html` — landing page, hero photo/logo, how matching works
