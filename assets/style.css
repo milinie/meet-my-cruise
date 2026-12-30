@@ -51,3 +51,10 @@ footer{background:var(--navy);color:#d9edf2;padding:42px 20px}footer a{color:#ff
 .footer-brand p{margin:0}
 .footer-logo{width:150px;height:150px;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block;flex:0 0 auto}
 @media(max-width:640px){.hero-brand{padding:32px 16px 22px}.hero-brand img{width:min(260px,74vw)}.footer-logo{width:120px;height:120px}.footer-brand{gap:14px}}
+
+/* footer logo fix 2026-12-30b */
+.footer-brand{display:flex!important;flex-direction:row!important;align-items:center!important;gap:18px}
+.footer-brand p{flex:1 1 auto;min-width:0;margin:0}
+.footer-logo{width:150px!important;height:150px!important;flex:0 0 150px;object-fit:cover;border-radius:50%;clip-path:circle(49.5% at 50% 50%);background:transparent}
+.logo img,.hero-brand img{clip-path:circle(49.5% at 50% 50%)}
+@media(max-width:640px){.footer-brand{flex-direction:row!important;align-items:center!important;gap:14px}.footer-logo{width:120px!important;height:120px!important;flex-basis:120px}}
