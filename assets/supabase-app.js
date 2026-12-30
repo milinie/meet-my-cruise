@@ -5,12 +5,26 @@
   window.MeetMyCruiseDB = { client, ready };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+  const TYPES={solo:'Solo traveler',couple:'Couple',group:'Group',family:'Family'};
+  const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  let members=[];
+  function profileCard(p){
+    const dates=p.sail_start?'Sails '+day(p.sail_start)+(p.sail_end?' – '+day(p.sail_end):''):'';
+    return '<article class="card profile-card">'+(p.photo_url?'<img class="profile-photo" src="'+esc(p.photo_url)+'" alt="Profile photo of '+esc(p.display_name)+'" loading="lazy" onerror="this.remove()">':'')+'<h3>'+esc(p.display_name)+'</h3><p class="small">'+esc(TYPES[p.traveler_type]||'Cruiser')+'</p>'+(p.ship||dates?'<p>'+(p.ship?'<strong>'+esc(p.ship)+'</strong>':'')+(p.ship&&dates?'<br>':'')+esc(dates)+'</p>':'')+(p.bio?'<p>'+esc(p.bio)+'</p>':'')+'<p>'+(p.looking_for||[]).map(x=>'<span class="tag">Looking for: '+esc(x)+'</span>').join('')+'</p></article>';
+  }
+  function showMembers(){
+    const words=field('q').value.toLowerCase().split(/\s+/).filter(Boolean),look=field('looking').value,type=field('type').value;
+    const list=members.filter(p=>(look==='All'||(p.looking_for||[]).includes(look))&&(type==='All'||TYPES[p.traveler_type]===type)&&words.every(w=>[p.display_name,p.ship,p.bio,TYPES[p.traveler_type],...(p.looking_for||[])].join(' ').toLowerCase().includes(w)));
+    field('profiles').innerHTML=list.map(profileCard).join('');
+    field('memberCount').textContent=!members.length?'No members yet. Be the first to create a profile!':!list.length?'No cruisers match yet. Try a wider search.':list.length+(list.length===1?' cruiser':' cruisers');
+  }
   async function loadProfiles(){
-    const el=document.getElementById('profiles'); if(!el || !ready) return;
-    const {data,error}=await client.from('profiles').select('*').order('created_at',{ascending:false}).limit(60);
-    if(error || !data?.length) return;
-    const cards=data.map(p=>`<article class="card profile-card">${p.photo_url?`<img class="profile-photo" src="${esc(p.photo_url)}" alt="Profile photo of ${esc(p.display_name)}" onerror="this.remove()">`:''}<h3>${esc(p.display_name)}${p.premium?' ★':''}</h3><p class="small">${esc(p.traveler_type||'Cruiser')}</p>${p.ship?`<p><strong>${esc(p.ship)}</strong>${p.sail_start?`<br>${esc(p.sail_start)}`:''}</p>`:''}<p>${esc(p.bio||'')}</p>${(p.looking_for||[]).map(x=>`<span class="tag">Looking for: ${esc(x)}</span>`).join('')}</article>`).join('');
-    el.insertAdjacentHTML('afterbegin',cards);
+    if(!field('profiles')||!ready)return;
+    field('memberCount').textContent='Loading cruisers…';
+    const {data,error}=await client.from('profiles').select('id,display_name,photo_url,bio,traveler_type,looking_for,ship,sail_start,sail_end').order('created_at',{ascending:false}).limit(500);
+    if(error){field('memberCount').textContent='We couldn’t load cruisers. Please refresh the page.';return;}
+    members=data;showMembers();
+    ['q','looking','type'].forEach(id=>field(id).addEventListener('input',showMembers));
   }
   async function loadSailings(){
     const el=document.getElementById('sailings'); if(!el || !ready) return;
@@ -122,7 +136,20 @@
     }catch(err){note('loginNote','We could not connect. Please try again.',true);}
     b.disabled=false;
   }
+  async function sendContact(e){
+    e.preventDefault();e.stopImmediatePropagation();
+    const form=e.target;note('contactNote','');
+    if(!ready){note('contactNote','We couldn’t connect. Please refresh and try again.',true);return;}
+    const b=form.querySelector('[type=submit]');b.disabled=true;
+    try{
+      const {error}=await client.from('contact_messages').insert({name:field('cname').value.trim(),email:field('cemail').value.trim(),message:field('cmsg').value.trim()});
+      if(error)note('contactNote',/too many/.test(error.message)?'We’ve had a lot of messages today. Please try again later.':'Your message couldn’t be sent. Please check it and try again.',true);
+      else{form.reset();note('contactNote','Thank you! We’ve got your message and will reply by email.');}
+    }catch(err){note('contactNote','We couldn’t connect. Please try again.',true);}
+    b.disabled=false;
+  }
   function setUpForms(){
+    field('contactForm')?.addEventListener('submit',sendContact,true);
     field('forgotPassword')?.addEventListener('click',forgotPassword);
     document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{
       const input=field(b.dataset.reveal),show=input.type==='password';

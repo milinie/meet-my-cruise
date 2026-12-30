@@ -2,6 +2,8 @@
 (function(){
   const $=s=>document.querySelector(s), db=()=>window.MeetMyCruiseDB?.client, KEY='mmc_plan';
   let session=null;
+  // Set to true when Premium is ready to sell on the live site.
+  const CHECKOUT_LIVE=false, OPEN=CHECKOUT_LIVE||!/(^|\.)meetmycruise\.com$/.test(location.hostname);
   const date=v=>new Date(v).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   function say(text,isError){const el=$('#billingMsg');el.textContent=text;el.hidden=!text;el.classList.toggle('billing-error',Boolean(isError));}
   const store={get(){try{return sessionStorage.getItem(KEY);}catch(e){return null;}},set(v){try{v?sessionStorage.setItem(KEY,v):sessionStorage.removeItem(KEY);}catch(e){}}};
@@ -31,7 +33,7 @@
   }
   function show(sub){
     const premium=Boolean(sub&&['active','trialing','past_due'].includes(sub.status));
-    $('#planButtons').hidden=premium;$('#premiumMember').hidden=!premium;
+    $('#planButtons').hidden=premium||!OPEN;$('#comingSoon').hidden=premium||OPEN;$('#premiumMember').hidden=!premium;
     if(premium)$('#premiumStatus').textContent=sub.status==='past_due'?'Your last payment didn’t go through. Please update your card to keep Premium.':sub.cancel_at?`Premium is cancelled and stays on until ${date(sub.cancel_at)}.`:`You’re a Premium member. Your ${sub.plan==='year'?'yearly':'monthly'} plan renews ${date(sub.current_period_end)}.`;
     return premium;
   }
@@ -42,6 +44,7 @@
   }
   document.addEventListener('DOMContentLoaded',async()=>{
     if(!$('#planButtons')||!db())return;
+    show(null);
     document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',()=>{
       if(session)return post('/api/create-checkout',{plan:b.dataset.plan},b);
       store.set(b.dataset.plan);location.assign('signup.html?plan=premium');
