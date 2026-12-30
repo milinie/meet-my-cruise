@@ -85,3 +85,4 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:700;padding:0;mar
 .camera-dialog{border:0;border-radius:20px;padding:20px;width:min(440px,92vw);text-align:center}.camera-dialog::backdrop{background:rgba(7,59,90,.65)}
 .camera-dialog video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000;transform:scaleX(-1)}
 .camera-dialog .photo-actions{justify-content:center;margin-top:14px}
+form.card[hidden],.notice[hidden]{display:none}

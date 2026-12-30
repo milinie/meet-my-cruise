@@ -111,7 +111,19 @@
       goAfterSignIn();
     });
   }
+  async function forgotPassword(e){
+    const b=e.currentTarget,form=field('loginForm');note('loginNote','');
+    if(!ready||!check(form,[['loginEmail',validEmail,'Enter your email here first, then click Forgot password.']]))return;
+    b.disabled=true;
+    try{
+      const {error}=await client.auth.resetPasswordForEmail(field('loginEmail').value.trim(),{redirectTo:location.origin+'/reset.html'});
+      if(!error)note('loginNote','If that email has an account, we’ve sent a link to choose a new password. Check your spam folder too.');
+      else note('loginNote',error.code==='over_email_send_rate_limit'?'We just sent an email or have reached our limit. Please check your inbox, or try again later.':esc(error.message),true);
+    }catch(err){note('loginNote','We could not connect. Please try again.',true);}
+    b.disabled=false;
+  }
   function setUpForms(){
+    field('forgotPassword')?.addEventListener('click',forgotPassword);
     document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{
       const input=field(b.dataset.reveal),show=input.type==='password';
       input.type=show?'text':'password';b.textContent=show?'Hide':'Show';
