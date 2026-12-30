@@ -3,5 +3,5 @@
 // because row level security controls access. Never put a secret/service-role key here.
 window.MEETMYCRUISE_SUPABASE = {
   url: "https://ebucafafwpoluocpfnze.supabase.co",
-  publishableKey: ""
+  publishableKey: "sb_publishable_CNLwN3mUCiG0f6Ou54NpVA_ohizENOD"
 };
