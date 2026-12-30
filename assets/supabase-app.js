@@ -9,7 +9,7 @@
     const el=document.getElementById('profiles'); if(!el || !ready) return;
     const {data,error}=await client.from('profiles').select('*').order('created_at',{ascending:false}).limit(60);
     if(error || !data?.length) return;
-    const cards=data.map(p=>`<article class="card profile-card">${p.photo_url?`<img class="profile-photo" src="${esc(p.photo_url)}" alt="Profile photo of ${esc(p.display_name)}">`:''}<h3>${esc(p.display_name)}${p.premium?' ★':''}</h3><p class="small">${esc(p.traveler_type||'Cruiser')}</p>${p.ship?`<p><strong>${esc(p.ship)}</strong>${p.sail_start?`<br>${esc(p.sail_start)}`:''}</p>`:''}<p>${esc(p.bio||'')}</p>${(p.looking_for||[]).map(x=>`<span class="tag">Looking for: ${esc(x)}</span>`).join('')}</article>`).join('');
+    const cards=data.map(p=>`<article class="card profile-card">${p.photo_url?`<img class="profile-photo" src="${esc(p.photo_url)}" alt="Profile photo of ${esc(p.display_name)}" onerror="this.remove()">`:''}<h3>${esc(p.display_name)}${p.premium?' ★':''}</h3><p class="small">${esc(p.traveler_type||'Cruiser')}</p>${p.ship?`<p><strong>${esc(p.ship)}</strong>${p.sail_start?`<br>${esc(p.sail_start)}`:''}</p>`:''}<p>${esc(p.bio||'')}</p>${(p.looking_for||[]).map(x=>`<span class="tag">Looking for: ${esc(x)}</span>`).join('')}</article>`).join('');
     el.insertAdjacentHTML('afterbegin',cards);
   }
   async function loadSailings(){
@@ -17,6 +17,18 @@
     const {data,error}=await client.from('sailings').select('*').order('sail_start',{ascending:true}).limit(60);
     if(error || !data?.length) return;
     el.innerHTML=data.map(s=>`<article class="card sailing-card">${s.image_url?`<img class="card-photo" src="${esc(s.image_url)}" alt="">`:''}<h3>${esc(s.title)}</h3><p>${esc(s.ship||'')} ${s.destination?'· '+esc(s.destination):''}<br>${esc(s.sail_start||'')} ${s.ports?'· Ports: '+esc(s.ports):''}</p><p>${esc(s.description||'')}</p></article>`).join('');
+  }
+  // Creates the profile on first sign-in only. Later sign-ins leave saved edits alone.
+  async function ensureProfile(user){
+    const m=user.user_metadata||{};
+    return client.from('profiles').upsert({id:user.id,display_name:(m.display_name||user.email.split('@')[0]).slice(0,80),ship:m.ship||null,bio:m.bio||null,looking_for:m.looking_for||[],sail_start:m.sail_start||null,sail_end:m.sail_end||null},{onConflict:'id',ignoreDuplicates:true});
+  }
+  window.MeetMyCruiseDB.ensureProfile=ensureProfile;
+  function goAfterSignIn(){let plan=null;try{plan=sessionStorage.getItem('mmc_plan');}catch(e){}location.assign(plan?'pricing.html':'profile.html');}
+  async function skipFormsIfSignedIn(){
+    if(!ready||!document.getElementById('signupForm'))return;
+    const {data}=await client.auth.getSession();
+    if(data.session){await ensureProfile(data.session.user);goAfterSignIn();}
   }
   function msg(html){const m=document.getElementById('formMsg'); if(m)m.innerHTML=`<div class="notice">${html}</div>`;}
   // Errors appear under the box that caused them; anything else appears under that form's button.
@@ -58,14 +70,18 @@
       ['name',i=>i.value.trim(),'Please enter your first name.'],
       ['email',validEmail,'Please enter a valid email address.'],
       ['password',i=>i.value.length>=8,'Use at least 8 characters.'],
-      ['password2',i=>i.value&&i.value===field('password').value,'The passwords don’t match.']
+      ['password2',i=>i.value&&i.value===field('password').value,'The passwords don’t match.'],
+      ['sailEnd',i=>!i.value||!field('sailStart').value||i.value>=field('sailStart').value,'The return date can’t be before the sail date.'],
+      ['bio',i=>i.value.trim().length<=1000,'Please keep this under 1,000 characters.']
     ]))return;
     await busy(form,'Creating your profile…',async()=>{
       const profile={
         display_name:field('name').value.trim(),
         ship:field('ship').value.trim()||null,
         looking_for:[field('lookingFor').value],
-        bio:field('bio').value.trim()||null
+        bio:field('bio').value.trim()||null,
+        sail_start:field('sailStart').value||null,
+        sail_end:field('sailEnd').value||null
       };
       const {data,error}=await client.auth.signUp({email:field('email').value.trim(),password:field('password').value,options:{emailRedirectTo:location.origin+'/signup.html',data:profile}});
       if(error)return showSignupError(error);
@@ -91,11 +107,8 @@
         else note('loginNote',esc(error.message),true);
         return;
       }
-      const meta=data.user.user_metadata||{};
-      await client.from('profiles').upsert({id:data.user.id,display_name:meta.display_name||data.user.email.split('@')[0],ship:meta.ship||null,bio:meta.bio||null,looking_for:meta.looking_for||[]});
-      field('loginPassword').value='';
-      msg('Signed in — welcome back. <a href="browse.html">Browse cruisers</a> or <a href="pricing.html">see Premium</a>.');
-      field('formMsg').scrollIntoView({block:'center',behavior:'smooth'});
+      await ensureProfile(data.user);
+      goAfterSignIn();
     });
   }
   function setUpForms(){
@@ -109,7 +122,7 @@
     }));
   }
   document.addEventListener('DOMContentLoaded',()=>{
-    loadProfiles(); loadSailings(); setUpForms();
+    loadProfiles(); loadSailings(); setUpForms(); skipFormsIfSignedIn();
     document.getElementById('signupForm')?.addEventListener('submit',handleSignup,true);
     document.getElementById('loginForm')?.addEventListener('submit',handleLogin);
   });
