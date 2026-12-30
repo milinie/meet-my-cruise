@@ -58,3 +58,11 @@ footer{background:var(--navy);color:#d9edf2;padding:42px 20px}footer a{color:#ff
 .footer-logo{width:150px!important;height:150px!important;flex:0 0 150px;object-fit:cover;border-radius:50%;clip-path:circle(49.5% at 50% 50%);background:transparent}
 .logo img,.hero-brand img{clip-path:circle(49.5% at 50% 50%)}
 @media(max-width:640px){.footer-brand{flex-direction:row!important;align-items:center!important;gap:14px}.footer-logo{width:120px!important;height:120px!important;flex-basis:120px}}
+
+/* sign-up and sign-in forms */
+.pw-wrap{position:relative}.pw-wrap input{padding-right:76px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--teal);font:inherit;font-weight:700;padding:8px 10px;cursor:pointer}
+.field-error{color:#b3261e;font-weight:700;font-size:14px;margin:6px 0 0}
+input[aria-invalid="true"]{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
+.form-note:not(:empty){margin-top:14px}.form-note .bad{border-color:#b3261e;color:#b3261e;font-weight:700}
+form .btn:disabled{opacity:.55;cursor:wait}
