@@ -38,3 +38,4 @@ footer{background:var(--navy);color:#d9edf2;padding:42px 20px}footer a{color:#ff
 .price-card.premium{border:2px solid var(--coral)}
 .scrap{margin:0}.scrap figcaption{font-weight:700;color:var(--navy)}
 @media(max-width:820px){.hero-grid{grid-template-columns:1fr}}
+.wordmark{font-weight:900;color:#073b5a;letter-spacing:-.02em;white-space:nowrap}.wordmark .wordmark-my{color:#ff7a59}.footer-wordmark{color:#fff;font-size:20px}.hero-badge{object-fit:contain;background:#fff;height:auto;min-height:0;aspect-ratio:1648/1536}
