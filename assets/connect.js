@@ -32,19 +32,20 @@
     if(open===id)close();
     act(()=>db().from('blocks').insert({blocker_id:me,blocked_id:id}),name+' is blocked. You can undo this on your Messages page.');
   }
-  function report(id,name){
+  function report(id,name,about){
     const reason=el('select',{id:'reportReason'},...Object.entries(REASONS).map(([value,textContent])=>el('option',{value,textContent})));
-    const details=el('textarea',{id:'reportDetails',rows:4,maxLength:2000,placeholder:'What happened? (optional)'});
+    const details=el('textarea',{id:'reportDetails',rows:4,maxLength:1900,placeholder:'What happened? (optional)'});
     const note=el('p',{className:'field-error'}), d=el('dialog',{className:'connect-dialog'});
     const send=button('Send report','btn',async()=>{
       send.disabled=true;note.textContent='';
-      const {error}=await db().from('reports').insert({reported_id:id,reason:reason.value,details:details.value.trim()||null});
+      const {error}=await db().from('reports').insert({reported_id:id,reason:reason.value,details:[about,details.value.trim()].filter(Boolean).join('\n')||null});
       if(error){note.textContent=problem(error);send.disabled=false;return;}
       d.close();say('Thank you. We’ve received your report about '+name+'. You can also block them.');
     });
     d.append(el('h3',{textContent:'Report '+name}),el('p',{className:'small',textContent:'Reports are private. '+name+' won’t be told. If you’re in danger, contact local emergency services or your ship’s security team.'}),el('label',{htmlFor:'reportReason',textContent:'What’s wrong?'}),reason,el('label',{htmlFor:'reportDetails',textContent:'Details'}),details,note,el('div',{className:'connect-actions'},send,button('Cancel','btn-link',()=>d.close())));
     d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
   }
+  window.MeetMyCruiseReport=report; // also used by the scrapbook
   const more=(id,name,c)=>el('details',{className:'connect-more'},el('summary',{textContent:'More'}),c?.status==='accepted'?button('Remove connection','btn-link',()=>{if(confirm('Remove your connection with '+name+'?')){if(open===id)close();remove(c,'Connection removed.');}}):null,button('Report','btn-link',()=>report(id,name)),button('Block','btn-link',()=>block(id,name)));
   function actions(id,name){
     const c=linkWith(id),mine=c?.requester_id===me,row=el('div',{className:'connect-actions'});
