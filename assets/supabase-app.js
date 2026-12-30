@@ -10,12 +10,13 @@
   let members=[];
   function profileCard(p){
     const dates=p.sail_start?'Sails '+day(p.sail_start)+(p.sail_end?' – '+day(p.sail_end):''):'';
-    return '<article class="card profile-card">'+(p.photo_url?'<img class="profile-photo" src="'+esc(p.photo_url)+'" alt="Profile photo of '+esc(p.display_name)+'" loading="lazy" onerror="this.remove()">':'')+'<h3>'+esc(p.display_name)+'</h3><p class="small">'+esc(TYPES[p.traveler_type]||'Cruiser')+'</p>'+(p.ship||dates?'<p>'+(p.ship?'<strong>'+esc(p.ship)+'</strong>':'')+(p.ship&&dates?'<br>':'')+esc(dates)+'</p>':'')+(p.bio?'<p>'+esc(p.bio)+'</p>':'')+'<p>'+(p.looking_for||[]).map(x=>'<span class="tag">Looking for: '+esc(x)+'</span>').join('')+'</p></article>';
+    return '<article class="card profile-card" data-id="'+esc(p.id)+'" data-name="'+esc(p.display_name)+'">'+(p.photo_url?'<img class="profile-photo" src="'+esc(p.photo_url)+'" alt="Profile photo of '+esc(p.display_name)+'" loading="lazy" onerror="this.remove()">':'')+'<h3>'+esc(p.display_name)+'</h3><p class="small">'+esc(TYPES[p.traveler_type]||'Cruiser')+'</p>'+(p.ship||dates?'<p>'+(p.ship?'<strong>'+esc(p.ship)+'</strong>':'')+(p.ship&&dates?'<br>':'')+esc(dates)+'</p>':'')+(p.bio?'<p>'+esc(p.bio)+'</p>':'')+'<p>'+(p.looking_for||[]).map(x=>'<span class="tag">Looking for: '+esc(x)+'</span>').join('')+'</p></article>';
   }
   function showMembers(){
     const words=field('q').value.toLowerCase().split(/\s+/).filter(Boolean),look=field('looking').value,type=field('type').value;
     const list=members.filter(p=>(look==='All'||(p.looking_for||[]).includes(look))&&(type==='All'||TYPES[p.traveler_type]===type)&&words.every(w=>[p.display_name,p.ship,p.bio,TYPES[p.traveler_type],...(p.looking_for||[])].join(' ').toLowerCase().includes(w)));
     field('profiles').innerHTML=list.map(profileCard).join('');
+    document.dispatchEvent(new CustomEvent('mmc:members'));
     field('memberCount').textContent=!members.length?'No members yet. Be the first to create a profile!':!list.length?'No cruisers match yet. Try a wider search.':list.length+(list.length===1?' cruiser':' cruisers');
   }
   async function loadProfiles(){

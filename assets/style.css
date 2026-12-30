@@ -86,3 +86,16 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:700;padding:0;mar
 .camera-dialog video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000;transform:scaleX(-1)}
 .camera-dialog .photo-actions{justify-content:center;margin-top:14px}
 form.card[hidden],.notice[hidden]{display:none}
+
+/* connections and messages */
+#connectNote.bad{border-color:#b3261e;color:#b3261e;font-weight:700}
+.connect-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.connect-actions .btn{padding:9px 16px}
+.connect-more summary{cursor:pointer;color:var(--muted);font-weight:700;padding:8px 4px}.connect-more .btn-link{display:block;padding:8px 4px}
+#inbox .card{margin-bottom:20px}#inbox h3{margin-top:0}
+.person{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.person:first-child{border-top:0}
+.person-photo{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 56px}.person-main{flex:1;min-width:0;overflow-wrap:anywhere}
+#chatLog{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#f7fbfd;border:1px solid var(--line);border-radius:14px}
+.bubble{max-width:80%;align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:var(--navy);border-color:var(--navy);color:#fff}.when{font-size:12px;opacity:.75;margin-top:3px}
+.connect-dialog{border:0;border-radius:20px;padding:24px;width:min(460px,92vw)}.connect-dialog h3{margin-top:0}.connect-dialog::backdrop{background:rgba(7,59,90,.65)}
+.card[hidden],#inbox[hidden]{display:none}
