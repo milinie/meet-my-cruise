@@ -92,6 +92,18 @@
     }catch(err){status('profileStatus',err instanceof TypeError?'We could not connect. Please try again.':err.message,true);}
     b.disabled=false;
   }
+  // Email alerts are on unless the member turns them off.
+  async function loadAlerts(){
+    const {data,error}=await db().from('email_preferences').select('alerts').eq('user_id',user.id).maybeSingle();
+    if(error){status('alertStatus','Your email choice could not be loaded. Please refresh the page.',true);return;}
+    $('alertChoice').checked=data?data.alerts:true;$('alertChoice').disabled=false;
+  }
+  async function saveAlerts(){
+    const box=$('alertChoice'),on=box.checked;box.disabled=true;status('alertStatus','Saving…');
+    let failed=true;try{failed=Boolean((await db().from('email_preferences').upsert({user_id:user.id,alerts:on},{onConflict:'user_id'})).error);}catch(e){}
+    if(failed)box.checked=!on;box.disabled=false;
+    status('alertStatus',failed?'Your choice could not be saved. Please try again.':on?'Email alerts are on.':'Email alerts are off.',failed);
+  }
   async function load(){
     const {data:auth}=await db().auth.getSession();
     if(!auth.session){location.replace('signup.html');return;}
@@ -105,6 +117,7 @@
     const link=document.createElement('a');link.href='pricing.html';link.textContent=p.premium?'Manage subscription':'See Premium';
     $('planLine').replaceChildren(p.premium?'Premium member · ':'Free member · ',link);
     $('loading').hidden=true;$('profileArea').hidden=false;
+    await loadAlerts();if(location.hash==='#email-alerts')$('email-alerts').scrollIntoView();
   }
   document.addEventListener('DOMContentLoaded',()=>{
     if(!$('profileForm'))return;
@@ -112,7 +125,7 @@
     if(!db()){failed();return;}
     $('takePhoto').onclick=openCamera;$('choosePhoto').onclick=()=>$('libraryFile').click();
     ['cameraFile','libraryFile'].forEach(id=>$(id).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;status('photoStatus','Preparing your photo…');try{setPicked(await fromFile(f));}catch(err){status('photoStatus',err.message,true);}e.target.value='';}));
-    $('photoAgree').onchange=refresh;
+    $('photoAgree').onchange=refresh;$('alertChoice').onchange=saveAlerts;
     $('photoImg').onerror=()=>{if(!picked)preview(null);};
     $('savePhoto').onclick=()=>photoJob(savePhoto,'Saving your photo…','Your photo is saved.');
     $('removePhoto').onclick=()=>{if(picked)setPicked(null);else if(confirm('Remove your profile photo?'))photoJob(removePhoto,'Removing…','Your photo was removed.');};
