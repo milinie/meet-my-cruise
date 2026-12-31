@@ -8,3 +8,12 @@ const form=document.getElementById('signupForm');form?.addEventListener('submit'
 const contact=document.getElementById('contactForm');contact?.addEventListener('submit',e=>{e.preventDefault();document.getElementById('contactMsg').innerHTML='<div class="notice">Thanks — please email us directly while the contact form is being set up.</div>'})});
 // Signed-in members see My profile instead of Join free. The profile page itself checks the sign-in.
 document.addEventListener('DOMContentLoaded',()=>{let s=null;try{s=localStorage.getItem('sb-ebucafafwpoluocpfnze-auth-token');}catch(e){}if(s)document.querySelectorAll('.nav a.btn[href="signup.html"]').forEach(a=>{a.href='profile.html';a.textContent='My profile';const m=document.createElement('a');m.href='messages.html';m.textContent='Messages';a.before(m);});});
+// Visitor counts (Vercel Web Analytics, no cookies). Addresses are cut at ? and # so member links and sign-in codes are never sent.
+// Opening any page once with ?team=1 stops counting that browser; ?team=0 starts again.
+(()=>{
+  const flag='mmc_team',team=new URLSearchParams(location.search).get('team');
+  try{if(team==='1')localStorage.setItem(flag,'1');if(team==='0')localStorage.removeItem(flag);}catch(e){}
+  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};
+  window.va('beforeSend',e=>{try{if(localStorage.getItem(flag))return null;}catch(x){}return {...e,url:e.url.split(/[?#]/)[0]};});
+  document.head.append(Object.assign(document.createElement('script'),{defer:true,src:'/_vercel/insights/script.js'}));
+})();
